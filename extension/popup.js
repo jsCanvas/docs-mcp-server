@@ -54,9 +54,48 @@ async function getServerUrl() {
   return serverUrl.replace(/\/$/, '');
 }
 
-function buildCopyText(id, serverUrl) {
+function buildCopyText(doc, serverUrl) {
+  if (doc?.agentReference) return doc.agentReference;
   const base = serverUrl.replace(/\/$/, '');
-  return `docs-mcp-server content id: ${id}\n@${base}/api/snapshots/${id}.html `;
+  const id = doc.id ?? doc;
+  const previewUrl = `${base}/api/snapshots/${id}.html`;
+  const localLines = doc?.localPaths
+    ? formatLocalPathsFromApi(doc.localPaths)
+    : [`- HTML: (需 MCP 服务在线以获取本地路径)`];
+
+  return [
+    `docs-mcp-server content id: ${id}`,
+    '',
+    '请优先用 Read 直接读取本地文件（路径由 MCP 配置 env.DOCS_MCP_DATA_DIR 决定；必须阅读快照的 assets 目录里资源）：',
+    ...localLines,
+    '',
+    '或通过 MCP 读取完整 HTML：',
+    `- Resource: docs://snapshot/${id}`,
+    `- Tool: get_snapshot_html({ "id": "${id}" })`,
+    '',
+    `浏览器预览: ${previewUrl}`,
+  ].join('\n');
+}
+
+function formatLocalPathsFromApi(paths, maxAssetFiles = 10) {
+  const lines = [
+    `- 数据目录: ${paths.dataDir}`,
+    `- HTML: ${paths.htmlPath ?? '(未找到)'}`,
+  ];
+  if (paths.assetsDir) {
+    lines.push(`- 图片目录: ${paths.assetsDir}`);
+    if (paths.assetFiles?.length) {
+      lines.push(`- 图片文件 (${paths.assetFiles.length}):`);
+      const listed = paths.assetFiles.slice(0, maxAssetFiles);
+      for (const file of listed) {
+        lines.push(`  - ${file}`);
+      }
+      if (paths.assetFiles.length > maxAssetFiles) {
+        lines.push(`  - ... 另有 ${paths.assetFiles.length - maxAssetFiles} 个文件，请 Read 图片目录`);
+      }
+    }
+  }
+  return lines;
 }
 
 async function refreshStatus() {
@@ -90,10 +129,9 @@ function renderDocuments(documents, serverUrl) {
     const copyBtn = document.createElement('button');
     copyBtn.textContent = '复制 ID';
     copyBtn.addEventListener('click', async () => {
-      const baseUrl = serverUrl || (await getServerUrl());
-      const text = buildCopyText(doc.id, baseUrl);
+      const text = buildCopyText(doc, await getServerUrl());
       await navigator.clipboard.writeText(text);
-      showMessage('已复制 ID 与 HTML 路径', 'success');
+      showMessage('已复制 MCP 引用', 'success');
     });
 
     const deleteBtn = document.createElement('button');

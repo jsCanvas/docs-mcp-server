@@ -133,7 +133,7 @@
     imgEl.removeAttribute('srcset');
     imgEl.removeAttribute('data-src');
 
-    // blob: URLs — rasterize via canvas while still on source page
+    // blob: — rasterize to data URL for transport; server saves as asset file
     if (absolute.startsWith('blob:')) {
       const originalSrc = absolute;
       const inlined = await tryInlineImageViaCanvas(imgEl);
@@ -142,29 +142,27 @@
         return;
       }
       imgEl.setAttribute('src', originalSrc);
+      imgEl.setAttribute('data-original-src', originalSrc);
       return;
     }
 
     if (!absolute) return;
-    imgEl.setAttribute('src', absolute);
-    if (absolute.startsWith('data:')) return;
 
-    try {
-      const response = await fetch(absolute, { mode: 'cors', credentials: 'omit' });
-      if (!response.ok) return;
-      const blob = await response.blob();
-      if (!blob.type.startsWith('image/')) return;
-      const dataUrl = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result));
-        reader.onerror = reject;
-        reader.readAsDataURL(blob);
-      });
-      imgEl.setAttribute('src', dataUrl);
+    // http(s) — keep link; server mirrors to local asset when possible
+    if (/^https?:\/\//i.test(absolute)) {
+      imgEl.setAttribute('src', absolute);
       imgEl.setAttribute('data-original-src', absolute);
-    } catch {
-      imgEl.setAttribute('data-original-src', absolute);
+      return;
     }
+
+    // data: — pass through (canvas/png); server externalizes to file
+    if (absolute.startsWith('data:')) {
+      imgEl.setAttribute('src', absolute);
+      return;
+    }
+
+    imgEl.setAttribute('src', absolute);
+    imgEl.setAttribute('data-original-src', absolute);
   }
 
   function getImageDimensions(img) {

@@ -4,8 +4,10 @@ import { ResourceTemplate } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import {
   formatDocumentForAgent,
+  formatSnapshotLocalPaths,
   getDocument,
   getSnapshotHtml,
+  getSnapshotLocalPaths,
   getStorageInfo,
   listDocuments,
   searchDocuments,
@@ -29,6 +31,7 @@ server.registerResource(
     const lines = ['# Captured Documents Index', '', `Total: ${docs.length}`, ''];
 
     for (const doc of docs) {
+      const paths = getSnapshotLocalPaths(doc.id);
       lines.push(
         `- **${doc.title}**`,
         `  - ID: \`${doc.id}\``,
@@ -36,6 +39,8 @@ server.registerResource(
         `  - Source: ${doc.sourceTitle}`,
         `  - URL: ${doc.sourceUrl}`,
         `  - Snapshot: docs://snapshot/${doc.id}`,
+        `  - HTML file: ${paths.htmlPath ?? '(missing)'}`,
+        `  - Assets dir: ${paths.assetsDir ?? '(none)'}`,
         `  - Captured: ${doc.createdAt}`,
         ''
       );
@@ -86,6 +91,36 @@ server.registerResource(
   }
 );
 
+server.registerResource(
+  'snapshot-local-paths',
+  new ResourceTemplate('docs://snapshot/{id}/paths', { list: undefined }),
+  {
+    title: 'Snapshot Local File Paths',
+    description:
+      'Absolute filesystem paths for HTML and image assets. Agents can read these files directly with the Read tool.',
+    mimeType: 'text/markdown',
+  },
+  async (uri, { id }) => {
+    const snapshotId = String(id);
+    const doc = getDocument(snapshotId);
+    if (!doc && !getSnapshotHtml(snapshotId)) {
+      throw new Error(`Snapshot not found: ${snapshotId}`);
+    }
+
+    const lines = [
+      `# Local paths for snapshot ${snapshotId}`,
+      '',
+      'Use the Read tool on these paths (configured via MCP env `DOCS_MCP_DATA_DIR`).',
+      '',
+      ...formatSnapshotLocalPaths(snapshotId),
+    ];
+
+    return {
+      contents: [{ uri: uri.href, mimeType: 'text/markdown', text: lines.join('\n') }],
+    };
+  }
+);
+
 server.registerTool(
   'list_documents',
   {
@@ -105,6 +140,7 @@ server.registerTool(
             sourceTitle: doc.sourceTitle,
             sourceUrl: doc.sourceUrl,
             snapshotResource: `docs://snapshot/${doc.id}`,
+            localPaths: getSnapshotLocalPaths(doc.id),
             preview: doc.selectedText.slice(0, 200),
             snapshotSize: doc.snapshotSize,
             createdAt: doc.createdAt,
@@ -160,6 +196,30 @@ server.registerTool(
 );
 
 server.registerTool(
+  'get_snapshot_paths',
+  {
+    title: 'Get snapshot local file paths',
+    description:
+      'Return absolute filesystem paths for HTML and image assets. Prefer Read on these paths over HTTP when the data dir is accessible.',
+    inputSchema: { id: z.string().describe('Document ID') },
+  },
+  async ({ id }) => {
+    const paths = getSnapshotLocalPaths(id);
+    if (!paths.htmlPath) {
+      return { content: [{ type: 'text', text: `Snapshot not found: ${id}` }], isError: true };
+    }
+    return {
+      content: [
+        {
+          type: 'text',
+          text: JSON.stringify(paths, null, 2),
+        },
+      ],
+    };
+  }
+);
+
+server.registerTool(
   'search_documents',
   {
     title: 'Search captured documents',
@@ -177,6 +237,7 @@ server.registerTool(
             sourceTitle: doc.sourceTitle,
             sourceUrl: doc.sourceUrl,
             snapshotResource: `docs://snapshot/${doc.id}`,
+            localPaths: getSnapshotLocalPaths(doc.id),
             preview: doc.selectedText.slice(0, 200),
             createdAt: doc.createdAt,
           })),

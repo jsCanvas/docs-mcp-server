@@ -4,15 +4,34 @@ import { z } from 'zod';
 import {
   createDocument,
   deleteDocument,
+  formatAgentReference,
   getDocument,
   getSnapshotFilePath,
   getSnapshotHtml,
+  getSnapshotLocalPaths,
+  getSnapshotsDir,
   getStorageInfo,
   listDocuments,
   searchDocuments,
 } from './storage.js';
+import { resolveAssetPath } from './snapshot-assets.js';
 
 const PORT = Number(process.env.DOCS_MCP_PORT ?? 3847);
+const API_PUBLIC_BASE =
+  process.env.DOCS_MCP_PUBLIC_URL ?? `http://127.0.0.1:${PORT}`;
+
+function withSnapshotLinks(doc: { id: string; snapshotPath?: string }) {
+  const snapshotUrl = doc.snapshotPath
+    ? `${API_PUBLIC_BASE.replace(/\/$/, '')}/api/snapshots/${doc.id}.html`
+    : undefined;
+  return {
+    ...doc,
+    snapshotUrl,
+    mcpResource: `docs://snapshot/${doc.id}`,
+    localPaths: getSnapshotLocalPaths(doc.id),
+    agentReference: formatAgentReference(doc.id, API_PUBLIC_BASE),
+  };
+}
 
 const createDocumentSchema = z
   .object({
@@ -43,10 +62,7 @@ app.get('/api/health', (_req, res) => {
 });
 
 app.get('/api/documents', (_req, res) => {
-  const documents = listDocuments().map((doc) => ({
-    ...doc,
-    snapshotUrl: doc.snapshotPath ? `/api/snapshots/${doc.id}.html` : undefined,
-  }));
+  const documents = listDocuments().map((doc) => withSnapshotLinks(doc));
   res.json({ documents });
 });
 
@@ -56,12 +72,7 @@ app.get('/api/documents/:id', (req, res) => {
     res.status(404).json({ error: 'Document not found' });
     return;
   }
-  res.json({
-    document: {
-      ...doc,
-      snapshotUrl: doc.snapshotPath ? `/api/snapshots/${doc.id}.html` : undefined,
-    },
-  });
+  res.json({ document: withSnapshotLinks(doc) });
 });
 
 app.get('/api/snapshots/:id.html', (req, res) => {
@@ -78,20 +89,31 @@ app.get('/api/snapshots/:id.html', (req, res) => {
   res.send(html);
 });
 
-app.post('/api/documents', (req, res) => {
+app.get('/api/snapshots/:id/assets/:filename', (req, res) => {
+  const { id, filename } = req.params;
+  const filePath = resolveAssetPath(getSnapshotsDir(), id, filename);
+  if (!filePath) {
+    res.status(404).json({ error: 'Asset not found' });
+    return;
+  }
+  res.sendFile(filePath);
+});
+
+app.post('/api/documents', async (req, res) => {
   const parsed = createDocumentSchema.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: 'Invalid payload', details: parsed.error.flatten() });
     return;
   }
 
-  const doc = createDocument(parsed.data);
-  res.status(201).json({
-    document: {
-      ...doc,
-      snapshotUrl: doc.snapshotPath ? `/api/snapshots/${doc.id}.html` : undefined,
-    },
-  });
+  try {
+    const doc = await createDocument(parsed.data);
+    res.status(201).json({ document: withSnapshotLinks(doc) });
+  } catch (err) {
+    res.status(500).json({
+      error: err instanceof Error ? err.message : 'Failed to save snapshot',
+    });
+  }
 });
 
 app.delete('/api/documents/:id', (req, res) => {
@@ -105,7 +127,7 @@ app.delete('/api/documents/:id', (req, res) => {
 
 app.get('/api/search', (req, res) => {
   const q = typeof req.query.q === 'string' ? req.query.q : '';
-  res.json({ documents: searchDocuments(q) });
+  res.json({ documents: searchDocuments(q).map((doc) => withSnapshotLinks(doc)) });
 });
 
 app.listen(PORT, '127.0.0.1', () => {

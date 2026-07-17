@@ -30,7 +30,7 @@ python3 ppt/tts-proxy.py   # → http://127.0.0.1:8896
 
 1. **使用 — 选中并捕获**（GIF · Live Demo）
 2. **效果 — 智能体精准读取**（GIF · Live Demo）
-3. 产品介绍（封面）
+3. 产品介绍（封面 · [GitHub 开源](https://github.com/jsCanvas/docs-mcp-server)）
 4. 痛点对比
 5. 系统架构（流程图）
 6. Chrome 扩展使用（截图可放大）
