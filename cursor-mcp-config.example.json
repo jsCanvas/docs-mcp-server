@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "docs-mcp-server": {
+      "command": "node",
+      "args": ["/Users/bryan.ren/faco/office/docs-mcp-server/dist/server/mcp.js"],
+      "env": {
+        "DOCS_MCP_DATA_DIR": "/Users/bryan.ren/faco/office/docs-mcp-server/data"
+      }
+    }
+  }
+}

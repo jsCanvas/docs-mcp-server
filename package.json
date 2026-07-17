@@ -1,0 +1,28 @@
+{
+  "name": "docs-mcp-server",
+  "version": "1.0.0",
+  "description": "Chrome extension + MCP server for capturing web page selections (e.g. Feishu docs)",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "server": "node dist/server/http.js",
+    "mcp": "node dist/server/mcp.js",
+    "dev:server": "tsx server/http.ts",
+    "dev:mcp": "tsx server/mcp.ts",
+    "start": "npm run build && npm run server"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "uuid": "^11.1.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.13.10",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  }
+}

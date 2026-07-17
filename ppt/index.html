@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Docs MCP Server — 产品演示</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0f1a;
+      --surface: rgba(255, 255, 255, 0.04);
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-2: #22d3ee;
+      --accent-3: #a78bfa;
+      --success: #34d399;
+      --slide-w: min(1480px, 98vw);
+      --slide-pad-x: 28px;
+      --slide-pad-y: 22px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "DM Sans", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .bg-grid {
+      position: fixed; inset: 0;
+      background-image:
+        linear-gradient(rgba(99,102,241,0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(99,102,241,0.06) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, black, transparent);
+      pointer-events: none;
+    }
+
+    .bg-glow {
+      position: fixed; width: 560px; height: 560px; border-radius: 50%;
+      filter: blur(120px); opacity: 0.3; pointer-events: none;
+    }
+    .bg-glow.a { top: -180px; left: -80px; background: #6366f1; }
+    .bg-glow.b { bottom: -180px; right: -80px; background: #22d3ee; }
+
+    .deck {
+      position: relative; z-index: 1;
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 8px 4px 68px;
+    }
+
+    .slide {
+      display: none;
+      width: var(--slide-w);
+      max-width: 100%;
+      background: linear-gradient(145deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 14px;
+      padding: var(--slide-pad-y) var(--slide-pad-x);
+      backdrop-filter: blur(20px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+      animation: fadeIn 0.4s ease;
+      position: relative;
+    }
+    .slide.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .slide-tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 11px; font-weight: 600; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--accent-2); margin-bottom: 8px;
+    }
+    .slide-tag::before {
+      content: ""; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--accent-2); box-shadow: 0 0 10px var(--accent-2);
+    }
+
+    h1 {
+      font-size: clamp(1.85rem, 3.5vw, 2.75rem);
+      font-weight: 700; line-height: 1.15; letter-spacing: -0.03em; margin-bottom: 12px;
+    }
+    h1 .gradient {
+      background: linear-gradient(135deg, #fff, var(--accent-2), var(--accent-3));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+
+    h2 {
+      font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+      font-weight: 700; letter-spacing: -0.02em; margin-bottom: 10px;
+    }
+
+    .subtitle { font-size: 1.05rem; color: var(--muted); line-height: 1.65; max-width: 640px; }
+
+    .slide-body { margin-top: 4px; }
+
+    .two-col {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start;
+    }
+
+    .card-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 10px;
+    }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px;
+    }
+    .card h3 { font-size: 14px; margin-bottom: 6px; font-weight: 600; }
+    .card p { font-size: 12px; color: var(--muted); line-height: 1.55; }
+
+    /* Line icons */
+    .icon {
+      width: 36px; height: 36px; margin-bottom: 12px;
+      display: grid; place-items: center;
+      border-radius: 10px;
+      background: rgba(99,102,241,0.12);
+      border: 1px solid rgba(99,102,241,0.25);
+      color: var(--accent-2);
+    }
+    .icon svg { width: 18px; height: 18px; stroke: currentColor; fill: none;
+      stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+    .step-icon {
+      width: 32px; height: 32px; margin: 0 auto 8px;
+      display: grid; place-items: center;
+      border-radius: 50%;
+      border: 1.5px solid rgba(99,102,241,0.45);
+      color: var(--accent-2);
+    }
+    .step-icon svg { width: 16px; height: 16px; stroke: currentColor; fill: none;
+      stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+    .bullet-list { list-style: none; margin-top: 14px; }
+    .bullet-list li {
+      display: flex; gap: 10px; padding: 8px 0; font-size: 14px;
+      line-height: 1.5; color: #cbd5e1;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .bullet-list li::before { content: "→"; color: var(--accent-2); font-weight: 700; flex-shrink: 0; }
+
+    .img-wrap { position: relative; }
+    .screenshot {
+      width: 100%; border-radius: 10px; border: 1px solid var(--border);
+      box-shadow: 0 8px 28px rgba(0,0,0,0.3);
+      cursor: zoom-in; transition: transform 0.2s, box-shadow 0.2s;
+      display: block; object-fit: contain;
+      max-height: min(560px, calc(100vh - 210px));
+      background: rgba(0,0,0,0.2);
+    }
+    .screenshot:hover { transform: scale(1.01); box-shadow: 0 12px 36px rgba(99,102,241,0.18); }
+    .screenshot.demo-gif {
+      max-height: min(600px, calc(100vh - 190px));
+      object-fit: contain; background: rgba(0,0,0,0.35);
+    }
+    .demo-layout {
+      display: grid; grid-template-columns: 1fr 220px; gap: 16px;
+      align-items: start; margin-top: 4px;
+    }
+    .demo-notes { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .demo-notes li {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 14px; font-size: 12px;
+      line-height: 1.55; color: var(--muted);
+    }
+    .demo-notes li strong { display: block; color: var(--text); font-size: 13px; margin-bottom: 4px; }
+    .img-label {
+      display: block; margin-top: 8px; font-size: 11px; color: var(--muted); text-align: center;
+    }
+    .img-hint {
+      position: absolute; bottom: 10px; right: 10px;
+      font-size: 11px; color: #fff; background: rgba(0,0,0,0.55);
+      padding: 4px 10px; border-radius: 999px; pointer-events: none;
+    }
+
+    .flow-panel {
+      background: rgba(0,0,0,0.2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px 12px; margin-top: 4px;
+      overflow: visible;
+    }
+    .flow-panel svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+    .code-block {
+      font-family: "JetBrains Mono", monospace; font-size: 12px;
+      background: rgba(0,0,0,0.35); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px 20px; line-height: 1.65;
+      color: #c7d2fe; margin-top: 12px; white-space: pre-wrap;
+    }
+    .code-block .kw { color: var(--accent-3); }
+    .code-block .str { color: var(--success); }
+    .code-block .cm { color: #64748b; }
+
+    .steps { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+    .step {
+      flex: 1; min-width: 120px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 12px; padding: 14px 12px; text-align: center;
+    }
+    .step-num {
+      width: 22px; height: 22px; border-radius: 50%; margin: 0 auto 8px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid; place-items: center; font-size: 11px; font-weight: 700;
+    }
+    .step p { font-size: 12px; color: var(--muted); line-height: 1.45; }
+
+    .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; }
+    .compare-box { border-radius: 14px; padding: 18px; border: 1px solid var(--border); }
+    .compare-box.bad { background: rgba(239,68,68,0.07); border-color: rgba(239,68,68,0.22); }
+    .compare-box.good { background: rgba(52,211,153,0.07); border-color: rgba(52,211,153,0.22); }
+    .compare-box h3 { font-size: 13px; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+    .compare-box ul { list-style: none; font-size: 12px; color: var(--muted); line-height: 1.75; }
+
+    .logo-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+    .logo-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 12px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border);
+      font-size: 12px; color: var(--muted);
+    }
+    .logo-badge svg { width: 14px; height: 14px; stroke: var(--accent-2); fill: none;
+      stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+
+    .slide-voice-bar {
+      position: absolute; top: 10px; right: 12px;
+      display: flex; gap: 6px; z-index: 2;
+    }
+    .voice-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 14px; border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.05);
+      color: var(--text); font: inherit; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: background 0.2s, border-color 0.2s, opacity 0.2s;
+    }
+    .voice-btn svg {
+      width: 14px; height: 14px; stroke: currentColor; fill: none;
+      stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .voice-btn:hover:not(:disabled) { background: rgba(99,102,241,0.2); border-color: rgba(99,102,241,0.45); }
+    .voice-btn.play.active {
+      border-color: rgba(34,211,238,0.55);
+      background: rgba(34,211,238,0.12);
+      color: var(--accent-2);
+    }
+    .voice-btn.stop.active {
+      border-color: rgba(239,68,68,0.45);
+      background: rgba(239,68,68,0.12);
+      color: #fca5a5;
+    }
+    .voice-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Narration cues — highlight / guide / reveal */
+    .slide.narrating .narr-cue {
+      transition: opacity 0.45s ease, transform 0.45s ease, filter 0.45s ease;
+    }
+    .slide.narrating .narr-cue:not(.narr-active):not(.narr-pinned) {
+      opacity: 0.38;
+      filter: saturate(0.55);
+    }
+    .slide.narrating .narr-cue.narr-active,
+    .slide.narrating .narr-cue.narr-pinned {
+      opacity: 1;
+      filter: none;
+      transform: translateY(0);
+    }
+    .narr-cue.narr-pending { opacity: 0.22; transform: translateY(6px); }
+
+    .narr-active.narr-effect-pop {
+      animation: narrPop 0.55s cubic-bezier(0.34, 1.4, 0.64, 1);
+    }
+    @keyframes narrPop {
+      0% { transform: scale(0.96); opacity: 0.5; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .flow-panel .arch-node { transition: stroke 0.35s, fill 0.35s, opacity 0.35s; }
+    .slide.narrating .flow-panel .arch-node { opacity: 0.35; }
+    .slide.narrating .flow-panel .arch-node.narr-active { opacity: 1; }
+    .flow-panel .arch-node.narr-active rect { stroke-width: 2.5; }
+    .flow-panel .flow-arrow {
+      stroke: #64748b; stroke-width: 1.5; opacity: 0.25;
+      transition: opacity 0.35s, stroke 0.35s;
+    }
+    .flow-panel .flow-arrow.narr-active {
+      opacity: 1; stroke: #22d3ee;
+      stroke-dasharray: 8 5;
+      animation: flowDash 0.7s linear infinite;
+    }
+    @keyframes flowDash { to { stroke-dashoffset: -26; } }
+
+    .wf-step { transition: opacity 0.4s, transform 0.4s; }
+    .slide.narrating .wf-step { opacity: 0.3; transform: scale(0.92); }
+    .slide.narrating .wf-step.narr-active { opacity: 1; transform: scale(1.04); }
+
+    .narr-callout {
+      position: fixed; z-index: 150; pointer-events: none;
+      max-width: min(320px, 86vw);
+      padding: 10px 14px; border-radius: 12px;
+      background: rgba(15,23,42,0.92); border: 1px solid rgba(34,211,238,0.45);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.45);
+      font-size: 13px; line-height: 1.5; color: #e2e8f0;
+      opacity: 0; transform: translateY(8px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+    .narr-callout.visible { opacity: 1; transform: translateY(0); }
+    .narr-callout .tag {
+      display: block; font-size: 10px; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--accent-2); margin-bottom: 4px;
+    }
+
+    .narr-spotlight {
+      position: fixed; z-index: 140; pointer-events: none; border-radius: 16px;
+      border: none;
+      box-shadow: 0 0 0 9999px rgba(0,0,0,0.42);
+      opacity: 0; transition: opacity 0.35s ease, top 0.35s ease, left 0.35s ease,
+        width 0.35s ease, height 0.35s ease;
+    }
+    .narr-spotlight.visible { opacity: 1; }
+
+    .narr-caption {
+      position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%);
+      z-index: 12; max-width: min(720px, 92vw);
+      padding: 10px 18px; border-radius: 999px;
+      background: rgba(15,23,42,0.88); border: 1px solid rgba(99,102,241,0.35);
+      font-size: 13px; color: #cbd5e1; text-align: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .narr-caption.visible { opacity: 1; }
+
+    .voice-indicator {
+      display: none; align-items: center; gap: 6px;
+      font-size: 11px; color: var(--accent-2);
+    }
+    .voice-indicator.on { display: flex; }
+    .voice-indicator .dot {
+      width: 6px; height: 6px; border-radius: 50%; background: var(--success);
+      animation: pulse 1.2s ease infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .controls {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 10;
+      display: flex; align-items: center; gap: 10px;
+      background: rgba(15,23,42,0.9); border: 1px solid var(--border);
+      border-radius: 999px; padding: 8px 16px; backdrop-filter: blur(16px);
+    }
+    .controls button {
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+      color: var(--text); border-radius: 999px; padding: 7px 14px;
+      font: inherit; font-size: 13px; cursor: pointer;
+    }
+    .controls button:hover { background: rgba(99,102,241,0.22); }
+    .controls button.primary { background: linear-gradient(135deg, var(--accent), #4f46e5); border-color: transparent; }
+
+    .progress {
+      position: fixed; top: 0; left: 0; height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.3s ease; z-index: 10;
+    }
+    .page-num { font-size: 12px; color: var(--muted); min-width: 56px; text-align: center; }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed; inset: 0; z-index: 200;
+      display: none; align-items: center; justify-content: center;
+      background: rgba(0,0,0,0.88); backdrop-filter: blur(8px);
+      padding: 32px; cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: min(96vw, 1400px); max-height: 90vh;
+      border-radius: 12px; box-shadow: 0 24px 80px rgba(0,0,0,0.6);
+      cursor: default;
+    }
+    .lightbox-close {
+      position: absolute; top: 20px; right: 24px;
+      width: 40px; height: 40px; border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08);
+      color: #fff; font-size: 22px; cursor: pointer;
+      display: grid; place-items: center;
+    }
+
+    @media (max-width: 900px) {
+      :root { --slide-pad-x: 16px; --slide-pad-y: 16px; }
+      .deck { padding: 6px 2px 64px; }
+      .two-col, .card-grid, .compare, .demo-layout { grid-template-columns: 1fr; }
+      .screenshot, .screenshot.demo-gif { max-height: min(420px, calc(100vh - 240px)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="bg-glow a"></div>
+  <div class="bg-glow b"></div>
+  <div class="progress" id="progress"></div>
+
+  <div class="deck" id="deck">
+
+    <!-- 1 Demo: Select -->
+    <section class="slide active"
+      data-narration="Docs MCP Server 怎么用？三步搞定：打开飞书文档，拖选要给 AI 看的内容，点击捕获。请看演示——选中技术方案整段，标题、正文和代码块一次全选，点一下扩展按钮，立刻提示捕获成功。全程不到十秒，不用复制粘贴。"
+      data-cues='[{"weight":2,"targets":[".cue-demo-note-1"],"effect":"pop","tip":"① 怎么用","caption":"拖选要给 AI 看的段落"},{"weight":2,"targets":[".cue-demo-note-2"],"effect":"pop","tip":"② 一键操作","caption":"点扩展按钮 · 无需打开弹窗"},{"weight":2,"targets":[".cue-demo-note-3"],"effect":"pop","tip":"③ 即时生效","caption":"捕获成功 · 快照已保存"}]'>
+      <div class="slide-tag narr-cue">Live Demo · 使用</div>
+      <h2 class="narr-cue">使用 — 选中并捕获</h2>
+      <div class="slide-body demo-layout">
+        <div class="img-wrap narr-cue narr-pinned cue-demo-gif">
+          <img class="screenshot demo-gif zoomable" src="../asset/images/选择网页内容演示.gif" alt="选中飞书文档内容并捕获" />
+          <span class="img-hint">点击放大</span>
+          <span class="img-label">飞书文档 · 拖选 → 捕获</span>
+        </div>
+        <ul class="demo-notes">
+          <li class="narr-cue cue-demo-note-1"><strong>拖选即用</strong>在飞书中选中章节，代码块与正文一并纳入</li>
+          <li class="narr-cue cue-demo-note-2"><strong>一键捕获</strong>点击浮动按钮，不用整理格式</li>
+          <li class="narr-cue cue-demo-note-3"><strong>秒级完成</strong>捕获成功提示，HTML 快照本地保存</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 2 Demo: Agent -->
+    <section class="slide"
+      data-narration="效果怎么样？把 content id 粘贴给 Cursor 或 Claude，智能体通过 MCP 直接读取 HTML 快照——读到的不是乱码纯文本，而是你屏幕上看到的真实排版和内容。演示里 AI 准确理解了规则文件，还主动问你要不要落地到项目，这就是实际效果。"
+      data-cues='[{"weight":2,"targets":[".cue-demo-note-1"],"effect":"pop","tip":"① 粘贴引用","caption":"复制 ID + 地址给 AI"},{"weight":2,"targets":[".cue-demo-note-2"],"effect":"pop","tip":"② 真实读取","caption":"完整 HTML · 非纯文本摘要"},{"weight":2,"targets":[".cue-demo-note-3"],"effect":"pop","tip":"③ 可执行结果","caption":"精准理解 · 主动跟进下一步"}]'>
+      <div class="slide-tag narr-cue">Live Demo · 效果</div>
+      <h2 class="narr-cue">效果 — 智能体精准读取</h2>
+      <div class="slide-body demo-layout">
+        <div class="img-wrap narr-cue narr-pinned cue-demo-gif">
+          <img class="screenshot demo-gif zoomable" src="../asset/images/智能体获取内容演示.gif" alt="AI 智能体通过 MCP 读取快照内容" />
+          <span class="img-hint">点击放大</span>
+          <span class="img-label">Cursor / Claude · MCP 读取快照</span>
+        </div>
+        <ul class="demo-notes">
+          <li class="narr-cue cue-demo-note-1"><strong>粘贴即用</strong>content id + 快照 URL 发给 AI</li>
+          <li class="narr-cue cue-demo-note-2"><strong>读到真内容</strong>代码块、排版、图片完整保留</li>
+          <li class="narr-cue cue-demo-note-3"><strong>立刻能用</strong>理解文档结构，主动建议下一步</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 3 Cover -->
+    <section class="slide"
+      data-narration="刚才你已经看到了完整的使用方式和实际效果。Docs MCP Server 把飞书文档、网页选区一键变成 AI 智能体可以直接读取的 HTML 快照，让 Cursor、Claude 真正读懂你的业务文档，而不是猜测。接下来带你了解它为什么好用、以及背后的技术方案。"
+      data-cues='[{"weight":2,"targets":[".cue-title",".cue-sub"],"effect":"spotlight","tip":"一句话","caption":"选中 → 捕获 → AI 精准读懂"},{"weight":2,"targets":[".cue-badge-1"],"effect":"pop","tip":"使用","caption":"Chrome 扩展 · 拖选捕获"},{"weight":1,"targets":[".cue-badge-2"],"effect":"pop","tip":"效果","caption":"HTML 快照 · 所见即所得"},{"weight":1,"targets":[".cue-badge-3"],"effect":"pop","tip":"接入","caption":"MCP 协议 · 智能体读取"}]'>
+      <div class="slide-tag narr-cue cue-tag">Product</div>
+      <h1 class="narr-cue cue-title"><span class="gradient">Docs MCP Server</span></h1>
+      <p class="subtitle narr-cue cue-sub">将飞书文档、网页选区一键捕获为 HTML 快照，通过 MCP 协议让 Cursor、Claude 等 AI 智能体<strong style="color:#fff">精准读取</strong>你的业务文档。</p>
+      <div class="logo-row">
+        <span class="logo-badge narr-cue cue-badge-1"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>Chrome Extension</span>
+        <span class="logo-badge narr-cue cue-badge-2"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>HTML Snapshot</span>
+        <span class="logo-badge narr-cue cue-badge-3"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>MCP Protocol</span>
+      </div>
+    </section>
+
+    <!-- 4 Problem -->
+    <section class="slide"
+      data-narration="你是否遇到过这样的痛点？飞书文档里的技术方案、代码块和流程图，复制粘贴给 AI 后格式全乱，图片丢失，表格变形。Docs MCP Server 就是为解决这些问题而设计的。"
+      data-cues='[{"weight":2,"targets":[".cue-bad"],"effect":"highlight","tip":"传统痛点","caption":"复制粘贴 → 格式乱、图片丢"},{"weight":2,"targets":[".cue-bad li"],"effect":"pulse","tip":"具体问题","caption":"代码块、图片、表格都会失真"},{"weight":2,"targets":[".cue-good"],"effect":"spotlight","tip":"我们的方案","caption":"Docs MCP 完整保留渲染"},{"weight":1,"targets":[".cue-scenes"],"effect":"highlight","tip":"适用场景","caption":"飞书 / PRD / API 文档"}]'>
+      <div class="slide-tag narr-cue">Problem</div>
+      <h2 class="narr-cue">为什么需要 Docs MCP？</h2>
+      <div class="slide-body">
+        <div class="compare">
+          <div class="compare-box bad narr-cue cue-bad">
+            <h3><span class="icon" style="width:28px;height:28px;margin:0;display:inline-grid"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></span>传统复制粘贴</h3>
+            <ul>
+              <li class="narr-cue">· 代码块格式丢失</li>
+              <li class="narr-cue">· 图片 / 流程图无法传递</li>
+              <li class="narr-cue">· 表格结构变形</li>
+              <li class="narr-cue">· AI 理解偏差大</li>
+            </ul>
+          </div>
+          <div class="compare-box good narr-cue cue-good">
+            <h3><span class="icon" style="width:28px;height:28px;margin:0;display:inline-grid"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span>Docs MCP 方案</h3>
+            <ul>
+              <li>· 完整 DOM + 内联样式</li>
+              <li>· 自包含 HTML 快照</li>
+              <li>· MCP 标准协议接入</li>
+              <li>· 智能体精准获取内容</li>
+            </ul>
+          </div>
+        </div>
+        <ul class="bullet-list narr-cue cue-scenes">
+          <li>飞书文档、Confluence、Notion 等富文本平台</li>
+          <li>技术方案、PRD、API 文档需要 AI 辅助开发</li>
+          <li>希望 AI 读到的是「你看到的」，而不是「纯文本摘要」</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 5 Architecture -->
+    <section class="slide"
+      data-narration="整个系统分为三层。Chrome 扩展负责在页面上选中并捕获内容。本地 HTTP 服务接收快照并保存为 HTML 文件。MCP 服务供 Cursor 等 AI 工具通过标准协议读取文档。"
+      data-cues='[{"weight":1,"targets":[".arch-ext"],"effect":"highlight","arrows":[".arr-1"],"tip":"第一层","caption":"Chrome 扩展 · DOM 克隆捕获"},{"weight":2,"targets":[".arch-http",".arch-data"],"effect":"highlight","arrows":[".arr-2",".arr-3"],"tip":"第二层","caption":"HTTP 服务 · 保存 HTML 快照"},{"weight":2,"targets":[".arch-mcp",".arch-ai"],"effect":"spotlight","arrows":[".arr-4",".arr-5"],"tip":"第三层","caption":"MCP 协议 · AI 智能体读取"}]'>
+      <div class="slide-tag narr-cue">Architecture</div>
+      <h2 class="narr-cue">系统架构</h2>
+      <div class="slide-body">
+        <div class="flow-panel narr-cue">
+          <svg viewBox="0 0 880 260" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arr" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+                <path d="M0,0 L7,3.5 L0,7 Z" fill="#64748b"/>
+              </marker>
+            </defs>
+            <g font-family="DM Sans, sans-serif">
+              <g class="arch-node arch-user narr-cue">
+                <rect x="10" y="30" width="110" height="72" rx="12" fill="rgba(99,102,241,0.12)" stroke="#6366f1" stroke-width="1.5"/>
+                <text x="65" y="58" text-anchor="middle" fill="#eef2ff" font-size="13" font-weight="600">用户</text>
+                <text x="65" y="78" text-anchor="middle" fill="#94a3b8" font-size="11">选中内容</text>
+              </g>
+
+              <line class="flow-arrow arr-1 narr-cue" x1="120" y1="66" x2="148" y2="66" marker-end="url(#arr)"/>
+
+              <g class="arch-node arch-ext narr-cue">
+                <rect x="150" y="20" width="130" height="92" rx="12" fill="rgba(34,211,238,0.1)" stroke="#22d3ee" stroke-width="1.5"/>
+                <text x="215" y="52" text-anchor="middle" fill="#eef2ff" font-size="13" font-weight="600">Chrome 扩展</text>
+                <text x="215" y="72" text-anchor="middle" fill="#94a3b8" font-size="11">DOM 克隆</text>
+                <text x="215" y="90" text-anchor="middle" fill="#94a3b8" font-size="11">内联样式</text>
+              </g>
+
+              <line class="flow-arrow arr-2 narr-cue" x1="280" y1="66" x2="308" y2="66" marker-end="url(#arr)"/>
+              <text x="294" y="58" text-anchor="middle" fill="#64748b" font-size="10">POST</text>
+
+              <g class="arch-node arch-http narr-cue">
+                <rect x="310" y="20" width="130" height="92" rx="12" fill="rgba(167,139,250,0.1)" stroke="#a78bfa" stroke-width="1.5"/>
+                <text x="375" y="52" text-anchor="middle" fill="#eef2ff" font-size="13" font-weight="600">HTTP 服务</text>
+                <text x="375" y="72" text-anchor="middle" fill="#94a3b8" font-size="11">端口 3847</text>
+                <text x="375" y="90" text-anchor="middle" fill="#94a3b8" font-size="11">接收快照</text>
+              </g>
+
+              <line class="flow-arrow arr-3 narr-cue" x1="440" y1="66" x2="468" y2="66" marker-end="url(#arr)"/>
+
+              <g class="arch-node arch-data narr-cue">
+                <rect x="470" y="30" width="120" height="72" rx="12" fill="rgba(52,211,153,0.1)" stroke="#34d399" stroke-width="1.5"/>
+                <text x="530" y="58" text-anchor="middle" fill="#eef2ff" font-size="13" font-weight="600">data/</text>
+                <text x="530" y="78" text-anchor="middle" fill="#94a3b8" font-size="11">snapshots/*.html</text>
+              </g>
+
+              <line class="flow-arrow arr-4 narr-cue" x1="590" y1="66" x2="618" y2="66" marker-end="url(#arr)"/>
+
+              <g class="arch-node arch-mcp narr-cue">
+                <rect x="620" y="20" width="130" height="92" rx="12" fill="rgba(251,191,36,0.1)" stroke="#fbbf24" stroke-width="1.5"/>
+                <text x="685" y="52" text-anchor="middle" fill="#eef2ff" font-size="13" font-weight="600">MCP 服务</text>
+                <text x="685" y="72" text-anchor="middle" fill="#94a3b8" font-size="11">stdio 协议</text>
+                <text x="685" y="90" text-anchor="middle" fill="#94a3b8" font-size="11">Cursor / Claude</text>
+              </g>
+
+              <line class="flow-arrow arr-5 narr-cue" x1="750" y1="66" x2="778" y2="66" marker-end="url(#arr)"/>
+
+              <g class="arch-node arch-ai narr-cue">
+                <rect x="780" y="30" width="90" height="72" rx="12" fill="rgba(99,102,241,0.15)" stroke="#6366f1" stroke-width="1.5"/>
+                <text x="825" y="62" text-anchor="middle" fill="#eef2ff" font-size="13" font-weight="600">AI</text>
+                <text x="825" y="82" text-anchor="middle" fill="#94a3b8" font-size="11">智能体</text>
+              </g>
+            </g>
+            <!-- Row 2: API labels -->
+            <g font-family="JetBrains Mono, monospace" font-size="10" fill="#64748b">
+              <text x="375" y="140" text-anchor="middle">GET /api/snapshots/{id}.html</text>
+              <text x="685" y="140" text-anchor="middle">get_snapshot_html · docs://snapshot/{id}</text>
+            </g>
+            <!-- Row 3: legend -->
+            <g font-family="DM Sans, sans-serif" font-size="11" fill="#94a3b8">
+              <rect x="10" y="170" width="860" height="70" rx="12" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.08)"/>
+              <text x="30" y="198" fill="#cbd5e1" font-size="12" font-weight="600">数据流</text>
+              <text x="30" y="218" fill="#94a3b8">选区 → HTML 快照文件 → MCP Resource / Tool → AI 读取完整渲染内容</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 Usage -->
+    <section class="slide"
+      data-narration="使用非常简单。在 Chrome 中加载扩展，打开飞书文档选中内容，点击捕获按钮即可完成。插件会自动缓存选区，支持代码块、图片和流程图。"
+      data-cues='[{"weight":1,"targets":[".cue-step-1"],"effect":"pop","tip":"步骤 1","caption":"加载 Chrome 扩展"},{"weight":1,"targets":[".cue-step-2"],"effect":"pop","tip":"步骤 2","caption":"在飞书文档中选中内容"},{"weight":2,"targets":[".cue-step-3"],"effect":"spotlight","tip":"步骤 3","caption":"点击捕获或右键菜单"},{"weight":2,"targets":[".cue-tips",".cue-shot"],"effect":"highlight","tip":"能力","caption":"自动缓存 · 支持代码块与图片"}]'>
+      <div class="slide-tag narr-cue">Usage</div>
+      <h2 class="narr-cue">Chrome 扩展 — 三步捕获</h2>
+      <div class="slide-body two-col">
+        <div>
+          <div class="steps">
+            <div class="step narr-cue cue-step-1">
+              <div class="step-icon"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div>
+              <p>加载扩展<br/>chrome://extensions</p>
+            </div>
+            <div class="step narr-cue cue-step-2">
+              <div class="step-icon"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 7h6M9 11h6"/></svg></div>
+              <p>选中飞书文档<br/>内容区域</p>
+            </div>
+            <div class="step narr-cue cue-step-3">
+              <div class="step-icon"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></div>
+              <p>点击捕获<br/>或右键菜单</p>
+            </div>
+          </div>
+          <ul class="bullet-list narr-cue cue-tips">
+            <li>打开弹窗前先选中 — 插件自动缓存选区</li>
+            <li>支持代码块、图片、表格、流程图</li>
+            <li>一键复制 ID + HTML 预览地址</li>
+          </ul>
+        </div>
+        <div class="img-wrap narr-cue cue-shot">
+          <img class="screenshot zoomable" src="../asset/images/screenshot-20260717-160828.png" alt="Chrome 扩展捕获飞书文档" />
+          <span class="img-hint">点击放大</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 Core -->
+    <section class="slide"
+      data-narration="核心优势是 HTML 快照方案。它克隆选中区域的完整 DOM 结构，内联所有可见样式，并将图片和图表嵌入快照，生成一个自包含的 HTML 文件。"
+      data-cues='[{"weight":2,"targets":[".cue-card-1"],"effect":"spotlight","tip":"样式","caption":"getComputedStyle 内联 · 代码块不失真"},{"weight":2,"targets":[".cue-card-2"],"effect":"highlight","tip":"多媒体","caption":"图片 base64 · Canvas / SVG 保留"},{"weight":2,"targets":[".cue-card-3"],"effect":"highlight","tip":"自包含","caption":"单文件离线可用"},{"weight":1,"targets":[".cue-code"],"effect":"pulse","tip":"对比","caption":"AI 读到渲染后的真实内容"}]'>
+      <div class="slide-tag narr-cue">Core Tech</div>
+      <h2 class="narr-cue">HTML 快照 — 核心优势</h2>
+      <div class="slide-body">
+        <div class="card-grid">
+          <div class="card narr-cue cue-card-1">
+            <div class="icon"><svg viewBox="0 0 24 24"><path d="M4 20h16M6 16l4-8 4 5 4-9"/></svg></div>
+            <h3>样式完整保留</h3>
+            <p>getComputedStyle 转 inline style，代码块配色、布局不失真</p>
+          </div>
+          <div class="card narr-cue cue-card-2">
+            <div class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M21 15l-5-5L5 21"/></svg></div>
+            <h3>多媒体支持</h3>
+            <p>图片 base64 内嵌，Canvas 转 PNG，SVG 流程图原样保留</p>
+          </div>
+          <div class="card narr-cue cue-card-3">
+            <div class="icon"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg></div>
+            <h3>自包含文件</h3>
+            <p>单个 HTML 离线可用，HTTP 预览或 MCP 读取</p>
+          </div>
+        </div>
+        <div class="code-block narr-cue cue-code"><span class="cm"># 捕获结果</span>
+<span class="kw">GET</span> /api/snapshots/<span class="str">{id}</span>.html  →  完整 HTML（DOM + 内联样式 + 嵌入图片）
+
+<span class="cm"># 对比纯文本</span>
+✅ 代码块 YAML 配置完整可读  ·  ✅ 飞书图片块布局正确  ·  ✅ AI 读到渲染后的真实内容</div>
+      </div>
+    </section>
+
+    <!-- 8 MCP -->
+    <section class="slide"
+      data-narration="捕获完成后，AI 智能体通过 MCP 协议即可读取。配置 docs-mcp-server 后，可调用 get_snapshot_html 获取完整 HTML，或读取 docs snapshot 资源。"
+      data-cues='[{"weight":2,"targets":[".cue-mcp-list"],"effect":"spotlight","tip":"MCP 能力","caption":"Resource + Tools 标准接入"},{"weight":1,"targets":[".cue-mcp-code"],"effect":"highlight","tip":"引用格式","caption":"复制 ID 给 AI"},{"weight":2,"targets":[".cue-mcp-shot"],"effect":"pulse","tip":"已连接","caption":"Cursor MCP 服务就绪"}]'>
+      <div class="slide-tag narr-cue">MCP Integration</div>
+      <h2 class="narr-cue">MCP 接入 — 智能体读取</h2>
+      <div class="slide-body two-col">
+        <div>
+          <ul class="bullet-list narr-cue cue-mcp-list">
+            <li><strong>Resource</strong> docs://snapshot/{id} — 完整 HTML</li>
+            <li><strong>Tool</strong> get_snapshot_html — 获取快照内容</li>
+            <li><strong>Tool</strong> list_documents — 浏览已捕获文档</li>
+            <li><strong>Tool</strong> search_documents — 关键词搜索</li>
+          </ul>
+          <div class="code-block narr-cue cue-mcp-code"><span class="cm">// 复制给 AI 的引用格式</span>
+docs-mcp-server content id: {id}
+@.../api/snapshots/{id}.html</div>
+        </div>
+        <div class="img-wrap narr-cue cue-mcp-shot">
+          <img class="screenshot zoomable" src="../asset/images/20260717-155303.jpeg" alt="MCP 服务已连接" />
+          <span class="img-hint">点击放大</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9 Workflow -->
+    <section class="slide"
+      data-narration="推荐的工作流是：在飞书文档中选中并捕获，复制文档 ID 给 AI，AI 通过 MCP 获取 HTML 快照，然后基于真实文档内容帮你开发或回答问题。"
+      data-cues='[{"weight":1,"targets":[".wf-1"],"effect":"pop","tip":"①","caption":"飞书选中并捕获"},{"weight":1,"targets":[".wf-2"],"effect":"pop","tip":"②","caption":"生成本地 HTML 快照"},{"weight":1,"targets":[".wf-3"],"effect":"pop","tip":"③","caption":"复制 ID + URL 给 AI"},{"weight":1,"targets":[".wf-4"],"effect":"pop","tip":"④","caption":"MCP 读取快照"},{"weight":2,"targets":[".wf-5",".cue-wf-cards"],"effect":"spotlight","tip":"⑤","caption":"AI 基于真实文档开发"}]'>
+      <div class="slide-tag narr-cue">Workflow</div>
+      <h2 class="narr-cue">端到端工作流</h2>
+      <div class="slide-body">
+        <div class="flow-panel narr-cue">
+          <svg viewBox="0 0 860 130" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arr2" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+                <path d="M0,0 L7,3.5 L0,7 Z" fill="#6366f1"/>
+              </marker>
+            </defs>
+            <line x1="70" y1="55" x2="790" y2="55" stroke="rgba(99,102,241,0.25)" stroke-width="2" stroke-dasharray="6 4"/>
+
+            <g class="wf-step wf-1 narr-cue">
+              <circle cx="70" cy="55" r="28" fill="rgba(99,102,241,0.15)" stroke="#6366f1" stroke-width="1.5"/>
+              <g transform="translate(70,55)" stroke="#22d3ee" fill="none" stroke-width="1.75" stroke-linecap="round">
+                <rect x="-7" y="-9" width="14" height="18" rx="1.5"/><path d="M-4 -5h8M-4 -1h5"/>
+              </g>
+              <text x="70" y="100" text-anchor="middle" fill="#eef2ff" font-size="11" font-weight="600" font-family="DM Sans,sans-serif">选中捕获</text>
+              <text x="70" y="116" text-anchor="middle" fill="#64748b" font-size="10" font-family="DM Sans,sans-serif">飞书 / 网页</text>
+            </g>
+
+            <line x1="98" y1="55" x2="178" y2="55" stroke="#6366f1" stroke-width="1.5" marker-end="url(#arr2)"/>
+
+            <g class="wf-step wf-2 narr-cue">
+              <circle cx="210" cy="55" r="28" fill="rgba(34,211,238,0.12)" stroke="#22d3ee" stroke-width="1.5"/>
+              <g transform="translate(210,55)" stroke="#22d3ee" fill="none" stroke-width="1.75" stroke-linecap="round">
+                <path d="M-8 4V-4a4 4 0 018 0v8a4 4 0 01-8 0V0"/><path d="M-4 0h8"/>
+              </g>
+              <text x="210" y="100" text-anchor="middle" fill="#eef2ff" font-size="11" font-weight="600" font-family="DM Sans,sans-serif">HTML 快照</text>
+              <text x="210" y="116" text-anchor="middle" fill="#64748b" font-size="10" font-family="DM Sans,sans-serif">本地存储</text>
+            </g>
+
+            <line x1="238" y1="55" x2="318" y2="55" stroke="#6366f1" stroke-width="1.5" marker-end="url(#arr2)"/>
+
+            <g class="wf-step wf-3 narr-cue">
+              <circle cx="350" cy="55" r="28" fill="rgba(167,139,250,0.12)" stroke="#a78bfa" stroke-width="1.5"/>
+              <g transform="translate(350,55)" stroke="#a78bfa" fill="none" stroke-width="1.75" stroke-linecap="round">
+                <rect x="-7" y="-9" width="14" height="18" rx="1.5"/><path d="M-4 -5h8M-4 -1h6M-4 3h4"/>
+              </g>
+              <text x="350" y="100" text-anchor="middle" fill="#eef2ff" font-size="11" font-weight="600" font-family="DM Sans,sans-serif">复制引用</text>
+              <text x="350" y="116" text-anchor="middle" fill="#64748b" font-size="10" font-family="DM Sans,sans-serif">ID + URL</text>
+            </g>
+
+            <line x1="378" y1="55" x2="458" y2="55" stroke="#6366f1" stroke-width="1.5" marker-end="url(#arr2)"/>
+
+            <g class="wf-step wf-4 narr-cue">
+              <circle cx="490" cy="55" r="28" fill="rgba(251,191,36,0.1)" stroke="#fbbf24" stroke-width="1.5"/>
+              <g transform="translate(490,55)" stroke="#fbbf24" fill="none" stroke-width="1.75" stroke-linecap="round">
+                <path d="M-6 0h12M0 -6v12"/><circle cx="0" cy="0" r="3"/>
+              </g>
+              <text x="490" y="100" text-anchor="middle" fill="#eef2ff" font-size="11" font-weight="600" font-family="DM Sans,sans-serif">MCP 读取</text>
+              <text x="490" y="116" text-anchor="middle" fill="#64748b" font-size="10" font-family="DM Sans,sans-serif">get_snapshot_html</text>
+            </g>
+
+            <line x1="518" y1="55" x2="598" y2="55" stroke="#6366f1" stroke-width="1.5" marker-end="url(#arr2)"/>
+
+            <g class="wf-step wf-5 narr-cue">
+              <circle cx="630" cy="55" r="28" fill="rgba(52,211,153,0.12)" stroke="#34d399" stroke-width="1.5"/>
+              <g transform="translate(630,55)" stroke="#34d399" fill="none" stroke-width="1.75" stroke-linecap="round">
+                <circle cx="0" cy="-2" r="5"/><path d="M-8 10c0-4 3.5-6 8-6s8 2 8 6"/>
+              </g>
+              <text x="630" y="100" text-anchor="middle" fill="#eef2ff" font-size="11" font-weight="600" font-family="DM Sans,sans-serif">AI 理解</text>
+              <text x="630" y="116" text-anchor="middle" fill="#64748b" font-size="10" font-family="DM Sans,sans-serif">精准开发</text>
+            </g>
+          </svg>
+        </div>
+        <div class="card-grid cue-wf-cards">
+          <div class="card narr-cue">
+            <div class="icon"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+            <h3>零手动整理</h3><p>不用复制粘贴、不用转 Markdown</p>
+          </div>
+          <div class="card narr-cue">
+            <div class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg></div>
+            <h3>内容零失真</h3><p>AI 读到与你看到的一致</p>
+          </div>
+          <div class="card narr-cue">
+            <div class="icon"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M20 20v-6h-6"/><path d="M20 8a8 8 0 00-14.9-3M4 16a8 8 0 0014.9 3"/></svg></div>
+            <h3>可复用</h3><p>快照持久保存，多次引用</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10 Quick Start -->
+    <section class="slide"
+      data-narration="快速开始只需四步：安装并启动 HTTP 服务，加载 Chrome 扩展，在 Cursor 中配置 MCP，然后选中内容、捕获、复制 ID 给 AI。"
+      data-cues='[{"weight":2,"targets":[".cue-qs-code"],"effect":"spotlight","tip":"配置","caption":"npm run server + MCP 配置"},{"weight":1,"targets":[".cue-qs-1"],"effect":"pop","tip":"1","caption":"启动 HTTP 服务"},{"weight":1,"targets":[".cue-qs-2"],"effect":"pop","tip":"2","caption":"加载 Chrome 扩展"},{"weight":1,"targets":[".cue-qs-3"],"effect":"pop","tip":"3","caption":"配置 Cursor MCP"},{"weight":1,"targets":[".cue-qs-4"],"effect":"pop","tip":"4","caption":"选中 → 捕获 → 问 AI"}]'>
+      <div class="slide-tag narr-cue">Quick Start</div>
+      <h2 class="narr-cue">快速开始</h2>
+      <div class="slide-body">
+        <div class="code-block narr-cue cue-qs-code"><span class="kw"># 1. 启动服务</span>
+cd docs-mcp-server && npm install && npm run build && npm run server
+
+<span class="kw"># 2. 加载 Chrome 扩展</span>
+chrome://extensions → 加载 extension/ 目录
+
+<span class="kw"># 3. Cursor MCP 配置</span>
+{
+  "mcpServers": {
+    "docs-mcp-server": {
+      "command": "node",
+      "args": [".../dist/server/mcp.js"],
+      "env": { "DOCS_MCP_DATA_DIR": ".../data" }
+    }
+  }
+}</div>
+        <div class="steps">
+          <div class="step narr-cue cue-qs-1"><div class="step-num">1</div><p>npm run server</p></div>
+          <div class="step narr-cue cue-qs-2"><div class="step-num">2</div><p>加载 Chrome 扩展</p></div>
+          <div class="step narr-cue cue-qs-3"><div class="step-num">3</div><p>配置 Cursor MCP</p></div>
+          <div class="step narr-cue cue-qs-4"><div class="step-num">4</div><p>选中 → 捕获 → 问 AI</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11 End -->
+    <section class="slide"
+      data-narration="感谢观看 Docs MCP Server 产品演示。它让 AI 智能体真正读懂你的文档，而不是猜测。祝使用愉快！"
+      data-cues='[{"weight":2,"targets":[".cue-end-title",".cue-end-sub"],"effect":"spotlight","tip":"总结","caption":"让 AI 读懂你的文档"},{"weight":1,"targets":[".cue-end-1"],"effect":"pop","tip":"项目","caption":"docs-mcp-server/"},{"weight":1,"targets":[".cue-end-2"],"effect":"pop","tip":"预览","caption":"HTTP 快照预览"},{"weight":1,"targets":[".cue-end-3"],"effect":"pop","tip":"协议","caption":"docs://snapshot/{id}"}]'>
+      <div class="slide-tag narr-cue">Summary</div>
+      <h1 class="narr-cue cue-end-title"><span class="gradient">让 AI 读懂你的文档</span></h1>
+      <p class="subtitle narr-cue cue-end-sub" style="margin-top:8px">Docs MCP Server — 网页选区 → HTML 快照 → MCP 服务 → AI 智能体</p>
+      <div class="card-grid" style="margin-top:24px">
+        <div class="card narr-cue cue-end-1">
+          <div class="icon"><svg viewBox="0 0 24 24"><path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg></div>
+          <h3>项目路径</h3><p>docs-mcp-server/</p>
+        </div>
+        <div class="card narr-cue cue-end-2">
+          <div class="icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M2 12h20M12 2a15 15 0 010 20M12 2a15 15 0 000 20"/></svg></div>
+          <h3>HTTP 预览</h3><p>/api/snapshots/{id}.html</p>
+        </div>
+        <div class="card narr-cue cue-end-3">
+          <div class="icon"><svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
+          <h3>MCP 协议</h3><p>docs://snapshot/{id}</p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <div class="controls">
+    <button id="btn-prev">← 上一页</button>
+    <span class="page-num" id="page-num">1 / 11</span>
+    <span class="voice-indicator" id="voice-indicator"><span class="dot"></span><span id="voice-indicator-text">讲解中</span></span>
+    <button id="btn-next" class="primary">下一页 →</button>
+  </div>
+
+  <div class="lightbox" id="lightbox">
+    <button class="lightbox-close" id="lightbox-close" aria-label="关闭">×</button>
+    <img id="lightbox-img" alt="" />
+  </div>
+
+  <div class="narr-spotlight" id="narr-spotlight"></div>
+  <div class="narr-callout" id="narr-callout"></div>
+  <div class="narr-caption" id="narr-caption"></div>
+
+  <script>
+    const TTS_URL = 'http://127.0.0.1:8896/tts';
+    // const TTS_VOICE = 'zh-CN-XiaoyiNeural'; /* 晓伊 · 青年女声 */
+    const TTS_VOICE = 'zh-CN-YunxiNeural';
+    const TTS_OPTS = { voice: TTS_VOICE, rate: '+12%', pitch: '+14Hz', volume: '+0%' };
+
+    const slides = [...document.querySelectorAll('.slide')];
+    const progress = document.getElementById('progress');
+    const pageNum = document.getElementById('page-num');
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    const voiceIndicator = document.getElementById('voice-indicator');
+    const voiceIndicatorText = document.getElementById('voice-indicator-text');
+
+    const ICON_PLAY = '<svg viewBox="0 0 24 24"><polygon points="8,5 19,12 8,19" fill="currentColor" stroke="none"/></svg>';
+    const ICON_STOP = '<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1" fill="currentColor" stroke="none"/></svg>';
+
+    let current = 0;
+    let voiceMode = false;
+    let isSpeaking = false;
+    let ttsAvailable = false;
+    let speakToken = 0;
+    let audio = new Audio();
+    const AUTO_ADVANCE_DELAY = 600;
+
+    const narrSpotlight = document.getElementById('narr-spotlight');
+    const narrCallout = document.getElementById('narr-callout');
+    const narrCaption = document.getElementById('narr-caption');
+
+    const narration = {
+      slide: null,
+      cues: [],
+      cueIndex: -1,
+      rafId: null,
+      token: 0,
+
+      parseCues(slide) {
+        try {
+          return JSON.parse(slide.dataset.cues || '[]');
+        } catch {
+          return [];
+        }
+      },
+
+      weights(cues) {
+        return cues.map((c) => c.weight || 1);
+      },
+
+      indexForProgress(cues, progress) {
+        if (!cues.length) return -1;
+        const w = this.weights(cues);
+        const total = w.reduce((a, b) => a + b, 0);
+        let acc = 0;
+        for (let i = 0; i < cues.length; i++) {
+          acc += w[i] / total;
+          if (progress <= acc) return i;
+        }
+        return cues.length - 1;
+      },
+
+      queryTargets(slide, selectors) {
+        const out = [];
+        (selectors || []).forEach((sel) => {
+          slide.querySelectorAll(sel).forEach((el) => out.push(el));
+        });
+        return out;
+      },
+
+      clearSlide(slide) {
+        if (!slide) return;
+        slide.classList.remove('narrating');
+        slide.querySelectorAll('.narr-active, .narr-pending').forEach((el) => {
+          el.classList.remove('narr-active', 'narr-pending');
+          el.classList.remove('narr-effect-highlight', 'narr-effect-spotlight', 'narr-effect-pulse', 'narr-effect-pop');
+        });
+      },
+
+      hideChrome() {
+        narrSpotlight.classList.remove('visible');
+        narrCallout.classList.remove('visible');
+        narrCaption.classList.remove('visible');
+      },
+
+      reset() {
+        this.token++;
+        if (this.rafId) cancelAnimationFrame(this.rafId);
+        this.rafId = null;
+        if (this.slide) this.clearSlide(this.slide);
+        this.slide = null;
+        this.cues = [];
+        this.cueIndex = -1;
+        this.hideChrome();
+      },
+
+      positionSpotlight(el) {
+        const r = el.getBoundingClientRect();
+        const pad = 10;
+        narrSpotlight.style.top = `${Math.max(8, r.top - pad)}px`;
+        narrSpotlight.style.left = `${Math.max(8, r.left - pad)}px`;
+        narrSpotlight.style.width = `${r.width + pad * 2}px`;
+        narrSpotlight.style.height = `${r.height + pad * 2}px`;
+        narrSpotlight.classList.add('visible');
+      },
+
+      showCallout(cue, anchor) {
+        if (!cue.tip && !cue.caption) return;
+        narrCallout.innerHTML = cue.tip
+          ? `<span class="tag">${cue.tip}</span>${cue.caption || ''}`
+          : (cue.caption || '');
+        const r = anchor.getBoundingClientRect();
+        let top = r.bottom + 12;
+        let left = Math.min(r.left, window.innerWidth - 340);
+        if (top + 80 > window.innerHeight - 90) top = r.top - 70;
+        narrCallout.style.top = `${top}px`;
+        narrCallout.style.left = `${Math.max(12, left)}px`;
+        narrCallout.classList.add('visible');
+      },
+
+      applyPinned(slide) {
+        const pinned = slide.querySelector('.narr-pinned');
+        if (!pinned) return;
+        pinned.classList.remove('narr-pending');
+        pinned.classList.add('narr-active');
+        this.positionSpotlight(pinned);
+      },
+
+      applyCue(slide, cue, idx) {
+        slide.querySelectorAll('.narr-cue').forEach((el) => el.classList.add('narr-pending'));
+        slide.querySelectorAll('.narr-active:not(.narr-pinned)').forEach((el) => {
+          el.classList.remove('narr-active', 'narr-effect-highlight', 'narr-effect-spotlight', 'narr-effect-pulse', 'narr-effect-pop');
+        });
+
+        const targets = this.queryTargets(slide, cue.targets);
+        const arrows = this.queryTargets(slide, cue.arrows);
+        const effect = cue.effect || 'highlight';
+
+        [...targets, ...arrows].forEach((el) => {
+          el.classList.remove('narr-pending');
+          el.classList.add('narr-active');
+          if (targets.includes(el)) el.classList.add(`narr-effect-${effect}`);
+        });
+
+        this.applyPinned(slide);
+
+        if (cue.caption) {
+          narrCaption.textContent = cue.caption;
+          narrCaption.classList.add('visible');
+        }
+
+        const anchor = targets[0] || arrows[0];
+        if (anchor) {
+          this.showCallout(cue, anchor);
+        }
+
+        this.cueIndex = idx;
+      },
+
+      start(slide, token) {
+        this.reset();
+        this.token = token;
+        this.slide = slide;
+        this.cues = this.parseCues(slide);
+        if (!this.cues.length) return;
+
+        slide.classList.add('narrating');
+        slide.querySelectorAll('.narr-cue').forEach((el) => el.classList.add('narr-pending'));
+        this.applyCue(slide, this.cues[0], 0);
+      },
+
+      tick(token) {
+        if (token !== this.token || !this.slide || !this.cues.length) return;
+        const dur = audio.duration;
+        if (!dur || !isFinite(dur)) {
+          this.rafId = requestAnimationFrame(() => this.tick(token));
+          return;
+        }
+        const progress = Math.min(1, audio.currentTime / dur);
+        const idx = this.indexForProgress(this.cues, progress);
+        if (idx !== this.cueIndex && idx >= 0) {
+          this.applyCue(this.slide, this.cues[idx], idx);
+        }
+        if (!audio.paused && !audio.ended) {
+          this.rafId = requestAnimationFrame(() => this.tick(token));
+        }
+      },
+
+      onPlay(slide, token) {
+        this.start(slide, token);
+        if (this.rafId) cancelAnimationFrame(this.rafId);
+        this.rafId = requestAnimationFrame(() => this.tick(token));
+      },
+
+      onStop() {
+        this.reset();
+      },
+    };
+
+    function initVoiceBars() {
+      slides.forEach((slide) => {
+        const bar = document.createElement('div');
+        bar.className = 'slide-voice-bar';
+        bar.innerHTML = `
+          <button type="button" class="voice-btn play" aria-label="演讲">${ICON_PLAY}演讲</button>
+          <button type="button" class="voice-btn stop" aria-label="停止演讲">${ICON_STOP}停止</button>
+        `;
+        bar.querySelector('.play').addEventListener('click', () => startPresentation());
+        bar.querySelector('.stop').addEventListener('click', () => stopPresentation());
+        slide.insertBefore(bar, slide.firstChild);
+      });
+      updateVoiceButtons();
+    }
+
+    function updateVoiceButtons() {
+      document.querySelectorAll('.slide-voice-bar').forEach((bar, i) => {
+        const playBtn = bar.querySelector('.play');
+        const stopBtn = bar.querySelector('.stop');
+        const isActive = i === current;
+        playBtn.disabled = !ttsAvailable;
+        stopBtn.disabled = !ttsAvailable;
+        playBtn.classList.toggle('active', isActive && voiceMode && (isSpeaking || voiceIndicator.classList.contains('on')));
+        stopBtn.classList.toggle('active', isActive && voiceMode);
+      });
+    }
+
+    async function checkTts() {
+      try {
+        const r = await fetch('http://127.0.0.1:8896/health', { signal: AbortSignal.timeout(2000) });
+        ttsAvailable = r.ok;
+      } catch {
+        ttsAvailable = false;
+      }
+      updateVoiceButtons();
+    }
+
+    function stopSpeech() {
+      audio.pause();
+      audio.currentTime = 0;
+      isSpeaking = false;
+      narration.onStop();
+    }
+
+    async function speakCurrent() {
+      if (!voiceMode || !ttsAvailable) {
+        voiceIndicator.classList.remove('on');
+        updateVoiceButtons();
+        return;
+      }
+      stopSpeech();
+      const token = ++speakToken;
+      const slideIndex = current;
+      const text = slides[slideIndex].dataset.narration;
+
+      if (!text) {
+        scheduleAutoAdvance(slideIndex);
+        return;
+      }
+
+      voiceIndicator.classList.add('on');
+      voiceIndicatorText.textContent = '合成中…';
+      updateVoiceButtons();
+      try {
+        const res = await fetch(TTS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text, ...TTS_OPTS }),
+        });
+        if (!res.ok) throw new Error(await res.text());
+        if (token !== speakToken || slideIndex !== current) return;
+
+        const blob = await res.blob();
+        audio.src = URL.createObjectURL(blob);
+        voiceIndicatorText.textContent = '讲解中';
+        isSpeaking = true;
+        updateVoiceButtons();
+        await audio.play();
+        narration.onPlay(slides[slideIndex], token);
+        audio.onended = () => {
+          isSpeaking = false;
+          narration.onStop();
+          if (!voiceMode || token !== speakToken || slideIndex !== current) return;
+          scheduleAutoAdvance(slideIndex);
+        };
+      } catch (e) {
+        if (token !== speakToken) return;
+        isSpeaking = false;
+        narration.onStop();
+        voiceIndicatorText.textContent = '播报失败';
+        updateVoiceButtons();
+        console.warn('TTS error:', e);
+      }
+    }
+
+    function scheduleAutoAdvance(slideIndex) {
+      if (!voiceMode || slideIndex !== current) return;
+
+      if (current < slides.length - 1) {
+        voiceIndicatorText.textContent = '切换中…';
+        updateVoiceButtons();
+        setTimeout(() => {
+          if (!voiceMode) return;
+          showSlide(current + 1, { auto: true });
+        }, AUTO_ADVANCE_DELAY);
+      } else {
+        voiceIndicatorText.textContent = '讲解完成';
+        updateVoiceButtons();
+      }
+    }
+
+    function startPresentation() {
+      if (!ttsAvailable) return;
+      voiceMode = true;
+      speakCurrent();
+    }
+
+    function stopPresentation() {
+      voiceMode = false;
+      speakToken++;
+      stopSpeech();
+      voiceIndicator.classList.remove('on');
+      voiceIndicatorText.textContent = '已停止';
+      updateVoiceButtons();
+    }
+
+    function restartDemoGifs(slide) {
+      slide.querySelectorAll('img.demo-gif').forEach((img) => {
+        const src = img.getAttribute('src');
+        img.src = '';
+        img.src = src;
+      });
+    }
+
+    function showSlide(n, opts = {}) {
+      if (!opts.auto) {
+        speakToken++;
+        stopSpeech();
+      } else {
+        narration.onStop();
+      }
+      slides[current].classList.remove('active');
+      current = Math.max(0, Math.min(n, slides.length - 1));
+      slides[current].classList.add('active');
+      restartDemoGifs(slides[current]);
+      pageNum.textContent = `${current + 1} / ${slides.length}`;
+      progress.style.width = `${((current + 1) / slides.length) * 100}%`;
+      updateVoiceButtons();
+      if (voiceMode) speakCurrent();
+    }
+
+    document.getElementById('btn-prev').addEventListener('click', () => showSlide(current - 1));
+    document.getElementById('btn-next').addEventListener('click', () => showSlide(current + 1));
+
+    document.addEventListener('keydown', (e) => {
+      if (lightbox.classList.contains('open')) {
+        if (e.key === 'Escape') closeLightbox();
+        return;
+      }
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); showSlide(current + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); showSlide(current - 1); }
+    });
+
+    function openLightbox(src, alt) {
+      lightboxImg.src = src;
+      lightboxImg.alt = alt || '';
+      lightbox.classList.add('open');
+    }
+    function closeLightbox() {
+      lightbox.classList.remove('open');
+      lightboxImg.src = '';
+    }
+
+    document.querySelectorAll('.zoomable').forEach((img) => {
+      img.addEventListener('click', () => openLightbox(img.src, img.alt));
+    });
+    lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+    document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
+
+    window.addEventListener('resize', () => {
+      if (narration.slide?.querySelector('.narr-pinned')) {
+        narration.applyPinned(narration.slide);
+      } else if (narration.cueIndex >= 0 && narration.slide && narration.cues[narration.cueIndex]) {
+        const cue = narration.cues[narration.cueIndex];
+        const targets = narration.queryTargets(narration.slide, cue.targets);
+        if (cue.effect === 'spotlight' && targets[0]) narration.positionSpotlight(targets[0]);
+      }
+    });
+
+    checkTts();
+    initVoiceBars();
+  </script>
+</body>
+</html>

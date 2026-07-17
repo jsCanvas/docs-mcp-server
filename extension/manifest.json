@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Docs MCP Capture",
+  "version": "1.0.0",
+  "description": "Capture selected web content and expose it via MCP for AI agents",
+  "permissions": ["activeTab", "contextMenus", "storage", "scripting"],
+  "host_permissions": ["http://127.0.0.1:3847/*", "http://localhost:3847/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Docs MCP Capture",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["snapshot.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

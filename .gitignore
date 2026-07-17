@@ -1,0 +1,8 @@
+node_modules/
+dist/
+data/documents.json
+data/snapshots/
+!data/.gitkeep
+!data/snapshots/.gitkeep
+.DS_Store
+*.log

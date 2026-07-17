@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Docs MCP Capture</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Docs MCP</h1>
+      <p class="subtitle">将网页选区推送到本地 MCP 服务</p>
+    </header>
+
+    <section class="status-row">
+      <span id="server-status" class="status-badge offline">检测中...</span>
+      <span id="selection-status" class="selection-hint">选区检测中...</span>
+    </section>
+
+    <section class="actions">
+      <button id="capture-btn" class="primary">捕获当前选区</button>
+    </section>
+
+    <section class="settings">
+      <label for="server-url">MCP HTTP 地址</label>
+      <input id="server-url" type="text" value="http://127.0.0.1:3847" />
+      <button id="save-settings" class="secondary">保存</button>
+    </section>
+
+    <section class="documents">
+      <div class="section-header">
+        <h2>已捕获文档</h2>
+        <button id="refresh-btn" class="link">刷新</button>
+      </div>
+      <ul id="doc-list"></ul>
+      <p id="empty-state" class="empty">暂无文档，请在页面选中内容后点击捕获。</p>
+    </section>
+
+    <p id="message" class="message hidden"></p>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
